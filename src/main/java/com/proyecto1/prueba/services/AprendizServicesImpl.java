@@ -54,4 +54,9 @@ public class AprendizServicesImpl implements AprendizServices {
         // Si no existe, retorna false
         return false;
     }
+    // Verifica si ya existe un aprendiz con ese ID (para evitar duplicados al crear)
+    @Override
+    public boolean existsById(long idapr) {
+        return aprendizRepository.existsById(idapr);
+    }
 }

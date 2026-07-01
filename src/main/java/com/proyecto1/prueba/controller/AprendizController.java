@@ -7,20 +7,30 @@ import com.proyecto1.prueba.model.Aprendiz;
 // Importa la interfaz del servicio
 import com.proyecto1.prueba.services.AprendizServices;
 
-// Importa la inyección de dependencias
+// Importa la inyeccion de dependencias
 import org.springframework.beans.factory.annotation.Autowired;
 
 // Importa las anotaciones REST de Spring Boot
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
-// Indica que esta clase funcionará como controlador REST
+import jakarta.validation.Valid;
+import java.util.HashMap;
+import java.util.Map;
+
+// Indica que esta clase funcionara como controlador REST
 @RestController
+
+// Permite que un frontend en otro origen (ej. http://127.0.0.1:5500) consuma la API
+@CrossOrigin(origins = "*")
 
 // Define la ruta principal del controlador
 @RequestMapping("/aprendiz")
 public class AprendizController {
 
-    // Inyecta el servicio para acceder a la lógica del CRUD
+    // Inyecta el servicio para acceder a la logica del CRUD
     @Autowired
     private AprendizServices aprendizService;
 
@@ -29,10 +39,16 @@ public class AprendizController {
     // =========================
     // URL: POST /aprendiz/nuevo
     @PostMapping("/nuevo")
-    public Aprendiz newAprendiz(@RequestBody Aprendiz aprendiz) {
+    public ResponseEntity<Aprendiz> newAprendiz(@Valid @RequestBody Aprendiz aprendiz) {
 
-        // Envía el objeto al servicio para guardarlo en la BD
-        return this.aprendizService.newAprendiz(aprendiz);
+        // Valida que no exista ya un aprendiz con ese id
+        if (this.aprendizService.existsById(aprendiz.getIdapr())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+
+        // Envia el objeto al servicio para guardarlo en la BD
+        Aprendiz creado = this.aprendizService.newAprendiz(aprendiz);
+        return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }
 
     // =========================
@@ -51,10 +67,15 @@ public class AprendizController {
     // =========================
     // URL: POST /aprendiz/modificar
     @PostMapping("/modificar")
-    public Aprendiz updateAprendiz(@RequestBody Aprendiz aprendiz) {
+    public ResponseEntity<Aprendiz> updateAprendiz(@Valid @RequestBody Aprendiz aprendiz) {
 
-        // Envía el aprendiz actualizado al servicio
-        return this.aprendizService.modifyAprendiz(aprendiz);
+        // Envia el aprendiz actualizado al servicio
+        Aprendiz actualizado = this.aprendizService.modifyAprendiz(aprendiz);
+
+        if (actualizado == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        return ResponseEntity.ok(actualizado);
     }
 
     // =========================
@@ -62,9 +83,28 @@ public class AprendizController {
     // =========================
     // URL: DELETE /aprendiz/eliminar/{id}
     @DeleteMapping("/eliminar/{id}")
-    public boolean deleteAprendiz(@PathVariable("id") long idapr) {
+    public ResponseEntity<Void> deleteAprendiz(@PathVariable("id") long idapr) {
 
-        // Envía el ID al servicio para eliminar el registro
-        return this.aprendizService.deleteAprendiz(idapr);
+        // Envia el ID al servicio para eliminar el registro
+        boolean eliminado = this.aprendizService.deleteAprendiz(idapr);
+
+        if (!eliminado) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    // ==========================================================
+    // Manejo de errores de validacion (campos vacios, mal formato, etc.)
+    // Convierte los errores de @Valid en un JSON legible:
+    // { "nombre": "El nombre es obligatorio", "email": "..." }
+    // ==========================================================
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, String>> handleValidationErrors(MethodArgumentNotValidException ex) {
+        Map<String, String> errores = new HashMap<>();
+        ex.getBindingResult().getFieldErrors().forEach(error ->
+                errores.put(error.getField(), error.getDefaultMessage())
+        );
+        return ResponseEntity.badRequest().body(errores);
     }
 }

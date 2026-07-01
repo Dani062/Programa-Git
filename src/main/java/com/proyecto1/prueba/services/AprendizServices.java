@@ -18,4 +18,7 @@ public interface AprendizServices {
 
     // Método para eliminar un aprendiz por su ID
     boolean deleteAprendiz(long idapr);
+
+    // Método para verificar si ya existe un aprendiz con ese ID
+    boolean existsById(long idapr);
 }
