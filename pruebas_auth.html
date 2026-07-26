@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Pruebas Servicio Web - Registro e Inicio de Sesion</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 700px; margin: 30px auto; background:#f4f6f8; }
+  h1 { color: #2c3e50; }
+  h2 { color: #34495e; font-size: 18px; }
+  form { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.1); margin-bottom: 20px; }
+  label { display:block; margin-top:10px; font-weight:bold; font-size: 14px; }
+  input { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; border:1px solid #ccc; border-radius:4px; }
+  button { margin-top: 15px; padding: 10px 16px; border: none; border-radius: 4px; cursor: pointer; font-weight:bold; }
+  .btn-registro { background:#27ae60; color:white; }
+  .btn-login { background:#2980b9; color:white; }
+  #mensaje { padding: 10px; border-radius: 4px; margin-bottom: 15px; display:none; }
+  .ok { background:#d4edda; color:#155724; }
+  .error { background:#f8d7da; color:#721c24; }
+</style>
+</head>
+<body>
+
+<h1>Pruebas - Servicio de Registro e Inicio de Sesion</h1>
+<p>Conectado a: <code id="apiUrl">http://localhost:8080/auth</code></p>
+
+<div id="mensaje"></div>
+
+<h2>Registro de usuario</h2>
+<form id="formRegistro">
+  <label for="reg-username">Usuario</label>
+  <input type="text" id="reg-username" required minlength="4">
+
+  <label for="reg-password">Contrasena</label>
+  <input type="password" id="reg-password" required minlength="6">
+
+  <button type="button" class="btn-registro" onclick="registrar()">Registrar</button>
+</form>
+
+<h2>Inicio de sesion</h2>
+<form id="formLogin">
+  <label for="log-username">Usuario</label>
+  <input type="text" id="log-username" required>
+
+  <label for="log-password">Contrasena</label>
+  <input type="password" id="log-password" required>
+
+  <button type="button" class="btn-login" onclick="login()">Iniciar sesion</button>
+</form>
+
+<script>
+  const API = "http://localhost:8080/auth";
+
+  function mostrarMensaje(texto, tipo) {
+    const div = document.getElementById("mensaje");
+    div.textContent = texto;
+    div.className = tipo; // "ok" o "error"
+    div.style.display = "block";
+  }
+
+  // ===== REGISTRO =====
+  async function registrar() {
+    const username = document.getElementById("reg-username").value;
+    const password = document.getElementById("reg-password").value;
+
+    const resp = await fetch(API + "/registro", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await resp.json().catch(() => null);
+
+    if (resp.status === 201) {
+      mostrarMensaje("Registro OK: " + data.mensaje, "ok");
+    } else if (resp.status === 409) {
+      mostrarMensaje("Conflicto: " + data.mensaje, "error");
+    } else if (resp.status === 400) {
+      const texto = Object.entries(data).map(([campo, msg]) => `${campo}: ${msg}`).join(" | ");
+      mostrarMensaje("Error de validacion -> " + texto, "error");
+    } else {
+      mostrarMensaje("Error inesperado (" + resp.status + ")", "error");
+    }
+  }
+
+  // ===== LOGIN =====
+  async function login() {
+    const username = document.getElementById("log-username").value;
+    const password = document.getElementById("log-password").value;
+
+    const resp = await fetch(API + "/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await resp.json().catch(() => null);
+
+    if (resp.status === 200) {
+      mostrarMensaje("Login OK: " + data.mensaje, "ok");
+    } else if (resp.status === 401) {
+      mostrarMensaje("Autenticacion fallida: " + data.mensaje, "error");
+    } else if (resp.status === 400) {
+      const texto = Object.entries(data).map(([campo, msg]) => `${campo}: ${msg}`).join(" | ");
+      mostrarMensaje("Error de validacion -> " + texto, "error");
+    } else {
+      mostrarMensaje("Error inesperado (" + resp.status + ")", "error");
+    }
+  }
+</script>
+
+</body>
+</html>

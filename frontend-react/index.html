@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Pruebas CRUD React - Módulo Aprendiz</title>
+
+<!-- React y ReactDOM (CDN, sin necesidad de instalar Node ni npm) -->
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<!-- Babel: permite escribir JSX directamente en el navegador -->
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+  body { font-family: Arial, sans-serif; max-width: 700px; margin: 30px auto; background:#f4f6f8; }
+  h1 { color: #1F3864; }
+  form { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.1); margin-bottom: 20px; }
+  label { display:block; margin-top:10px; font-weight:bold; font-size: 14px; }
+  input { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; border:1px solid #ccc; border-radius:4px; }
+  button { margin-top: 15px; margin-right: 8px; padding: 10px 16px; border: none; border-radius: 4px; cursor: pointer; font-weight:bold; }
+  .btn-crear { background:#27ae60; color:white; }
+  .btn-modificar { background:#2980b9; color:white; }
+  .btn-eliminar { background:#c0392b; color:white; }
+  .btn-listar { background:#7f8c8d; color:white; }
+  .mensaje { padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+  .ok { background:#d4edda; color:#155724; }
+  .error { background:#f8d7da; color:#721c24; }
+  table { width:100%; border-collapse: collapse; background:white; }
+  th, td { border:1px solid #ddd; padding: 8px; text-align:left; font-size: 14px; }
+  th { background:#34495e; color:white; }
+  code { background:#eee; padding:2px 6px; border-radius:3px; }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<!-- type="text/babel" le indica al navegador que este script debe pasar por Babel antes de ejecutarse -->
+<script type="text/babel">
+
+  const API = "http://localhost:8080/aprendiz";
+
+  // ---------------------------------------------------------
+  // COMPONENTE: Mensaje
+  // Muestra un aviso de éxito o error. Es un componente "tonto"
+  // (presentacional): solo recibe datos por props y los pinta.
+  // ---------------------------------------------------------
+  function Mensaje({ texto, tipo }) {
+    if (!texto) return null;
+    return <div className={"mensaje " + tipo}>{texto}</div>;
+  }
+
+  // ---------------------------------------------------------
+  // COMPONENTE: FormularioAprendiz
+  // Maneja los campos del formulario (estado local) y dispara
+  // las acciones (crear, modificar, eliminar) recibidas por props
+  // desde el componente padre (App).
+  // ---------------------------------------------------------
+  function FormularioAprendiz({ onCrear, onModificar, onEliminar }) {
+    const [idapr, setIdapr] = React.useState("");
+    const [nombre, setNombre] = React.useState("");
+    const [apellido, setApellido] = React.useState("");
+    const [email, setEmail] = React.useState("");
+
+    function datosFormulario() {
+      return { idapr, nombre, apellido, email };
+    }
+
+    return (
+      <form onSubmit={(e) => e.preventDefault()}>
+        <label htmlFor="idapr">ID del aprendiz</label>
+        <input id="idapr" type="number" value={idapr} onChange={(e) => setIdapr(e.target.value)} />
+
+        <label htmlFor="nombre">Nombre</label>
+        <input id="nombre" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+
+        <label htmlFor="apellido">Apellido</label>
+        <input id="apellido" type="text" value={apellido} onChange={(e) => setApellido(e.target.value)} />
+
+        <label htmlFor="email">Correo electrónico</label>
+        <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+
+        <button className="btn-crear" onClick={() => onCrear(datosFormulario())}>Crear</button>
+        <button className="btn-modificar" onClick={() => onModificar(datosFormulario())}>Modificar</button>
+        <button className="btn-eliminar" onClick={() => onEliminar(idapr)}>Eliminar (usa el ID)</button>
+      </form>
+    );
+  }
+
+  // ---------------------------------------------------------
+  // COMPONENTE: TablaAprendices
+  // Recibe la lista de aprendices por props y la recorre con
+  // .map() para construir las filas de la tabla.
+  // ---------------------------------------------------------
+  function TablaAprendices({ aprendices }) {
+    return (
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Nombre</th><th>Apellido</th><th>Email</th></tr>
+        </thead>
+        <tbody>
+          {aprendices.map((a) => (
+            <tr key={a.idapr}>
+              <td>{a.idapr}</td>
+              <td>{a.nombre}</td>
+              <td>{a.apellido}</td>
+              <td>{a.email}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  }
+
+  // ---------------------------------------------------------
+  // COMPONENTE: App (componente raíz / contenedor)
+  // Concentra el estado compartido (lista de aprendices, mensaje)
+  // y la lógica de comunicación con la API REST de Spring Boot.
+  // Los demás componentes son "hijos" y reciben datos por props.
+  // ---------------------------------------------------------
+  function App() {
+    const [aprendices, setAprendices] = React.useState([]);
+    const [mensaje, setMensaje] = React.useState("");
+    const [tipoMensaje, setTipoMensaje] = React.useState("ok");
+
+    function mostrarMensaje(texto, tipo) {
+      setMensaje(texto);
+      setTipoMensaje(tipo);
+    }
+
+    function listar() {
+      fetch(API + "/mostrar")
+        .then((resp) => resp.json())
+        .then((data) => setAprendices(data))
+        .catch(() => mostrarMensaje("No se pudo conectar con la API. ¿Está corriendo en localhost:8080?", "error"));
+    }
+
+    // useEffect: se ejecuta una sola vez, cuando el componente App se monta
+    // (equivalente a componentDidMount en un componente de clase).
+    React.useEffect(() => {
+      listar();
+    }, []);
+
+    async function manejarRespuesta(resp, accionOk) {
+      if (resp.status === 201 || resp.status === 200) {
+        mostrarMensaje(accionOk, "ok");
+        listar();
+      } else if (resp.status === 204) {
+        mostrarMensaje(accionOk, "ok");
+        listar();
+      } else if (resp.status === 400) {
+        const errores = await resp.json();
+        const texto = Object.entries(errores).map(([campo, msg]) => `${campo}: ${msg}`).join(" | ");
+        mostrarMensaje("Error de validación -> " + texto, "error");
+      } else if (resp.status === 404) {
+        mostrarMensaje("No se encontró el aprendiz con ese ID.", "error");
+      } else if (resp.status === 409) {
+        mostrarMensaje("Ya existe un aprendiz con ese ID.", "error");
+      } else {
+        mostrarMensaje("Ocurrió un error inesperado (" + resp.status + ")", "error");
+      }
+    }
+
+    function crear(datos) {
+      fetch(API + "/nuevo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos),
+      }).then((resp) => manejarRespuesta(resp, "Aprendiz creado correctamente."));
+    }
+
+    function modificar(datos) {
+      fetch(API + "/modificar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos),
+      }).then((resp) => manejarRespuesta(resp, "Aprendiz modificado correctamente."));
+    }
+
+    function eliminar(id) {
+      if (!id) {
+        mostrarMensaje("Escribe el ID del aprendiz que quieres eliminar.", "error");
+        return;
+      }
+      fetch(API + "/eliminar/" + id, { method: "DELETE" })
+        .then((resp) => manejarRespuesta(resp, "Aprendiz eliminado correctamente."));
+    }
+
+    return (
+      <div>
+        <h1>Pruebas CRUD (React) - Módulo Aprendiz</h1>
+        <p>Conectado a: <code>{API}</code></p>
+        <Mensaje texto={mensaje} tipo={tipoMensaje} />
+        <FormularioAprendiz onCrear={crear} onModificar={modificar} onEliminar={eliminar} />
+        <button className="btn-listar" onClick={listar}>Listar todos</button>
+        <br /><br />
+        <TablaAprendices aprendices={aprendices} />
+      </div>
+    );
+  }
+
+  // Punto de entrada: renderiza el componente App dentro del <div id="root">
+  const root = ReactDOM.createRoot(document.getElementById("root"));
+  root.render(<App />);
+
+</script>
+</body>
+</html>

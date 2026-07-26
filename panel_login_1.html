@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de Acceso — Servicio Web AA5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1712;
+    --panel: #12201a;
+    --panel-2: #16261f;
+    --line: #24382f;
+    --text: #eaf2ea;
+    --muted: #8ba193;
+    --accent: #4fae74;
+    --accent-soft: rgba(79, 174, 116, .14);
+    --warn: #e6a23c;
+    --danger: #e0665a;
+    --danger-soft: rgba(224, 102, 90, .12);
+    --radius: 14px;
+    --mono: 'JetBrains Mono', monospace;
+    --display: 'Sora', sans-serif;
+    --body: 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(1100px 600px at 85% -10%, rgba(79,174,116,.14), transparent 60%),
+      radial-gradient(800px 500px at -10% 110%, rgba(230,162,60,.08), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 40px 80px -30px rgba(0,0,0,.6);
+  }
+
+  /* ===== Panel izquierdo: identidad + consola en vivo ===== */
+  .brand {
+    padding: 40px 36px;
+    background: linear-gradient(165deg, #142418, #0f1c15 70%);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .brand::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+                       linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 26px 26px;
+    pointer-events: none;
+  }
+
+  .brand-top { position: relative; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .14em;
+    color: var(--accent);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 rgba(79,174,116,.6);
+    animation: pulse 2.2s infinite;
+  }
+
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(79,174,116,.55); }
+    70% { box-shadow: 0 0 0 8px rgba(79,174,116,0); }
+    100% { box-shadow: 0 0 0 0 rgba(79,174,116,0); }
+  }
+
+  .brand h1 {
+    font-family: var(--display);
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 700;
+    margin: 0 0 12px;
+    letter-spacing: -.01em;
+  }
+
+  .brand p {
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.6;
+    max-width: 36ch;
+    margin: 0;
+  }
+
+  .endpoint-chip {
+    margin-top: 22px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    padding: 7px 12px;
+    border-radius: 999px;
+  }
+
+  /* Consola en vivo — elemento firma de la pagina */
+  .console {
+    position: relative;
+    margin-top: 30px;
+    background: #0a120d;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .console-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .console-body {
+    height: 168px;
+    overflow-y: auto;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .console-body::-webkit-scrollbar { width: 6px; }
+  .console-body::-webkit-scrollbar-thumb { background: var(--line); border-radius: 6px; }
+
+  .log-line { white-space: pre-wrap; word-break: break-word; }
+  .log-line .t { color: #4c6157; }
+  .log-line.ok .m { color: var(--accent); }
+  .log-line.err .m { color: var(--danger); }
+  .log-line.info .m { color: var(--muted); }
+
+  /* ===== Panel derecho: formularios ===== */
+  .stage {
+    padding: 40px 40px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 28px;
+  }
+
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 9px 0;
+    font-family: var(--body);
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+
+  .tab.active {
+    background: var(--accent);
+    color: #06170e;
+  }
+
+  .panel-view { display: none; }
+  .panel-view.active { display: block; animation: fade .25s ease; }
+
+  @keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+  h2 {
+    font-family: var(--display);
+    font-size: 20px;
+    margin: 0 0 4px;
+  }
+
+  .sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0 0 22px;
+  }
+
+  .field { margin-bottom: 16px; }
+
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .field input {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    color: var(--text);
+    padding: 11px 13px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-family: var(--body);
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .btn {
+    width: 100%;
+    padding: 12px 0;
+    border: none;
+    border-radius: 9px;
+    font-family: var(--body);
+    font-weight: 600;
+    font-size: 14.5px;
+    cursor: pointer;
+    margin-top: 6px;
+    transition: filter .15s ease, transform .05s ease;
+  }
+
+  .btn:active { transform: scale(.99); }
+  .btn:disabled { opacity: .6; cursor: not-allowed; }
+
+  .btn-primary { background: var(--accent); color: #06170e; }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+
+  .result {
+    margin-top: 16px;
+    padding: 11px 13px;
+    border-radius: 9px;
+    font-size: 13px;
+    display: none;
+    line-height: 1.5;
+  }
+
+  .result.show { display: block; }
+  .result.ok { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(79,174,116,.35); }
+  .result.err { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(224,102,90,.35); }
+
+  .hint {
+    margin-top: auto;
+    padding-top: 24px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .hint code {
+    font-family: var(--mono);
+    background: var(--panel-2);
+    padding: 1px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+  }
+
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; }
+    .brand { border-right: none; border-bottom: 1px solid var(--line); }
+  }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Pantalla de bienvenida */
+  .welcome-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid rgba(79,174,116,.35);
+    padding: 5px 11px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+
+  .welcome-card {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 4px 16px;
+    margin: 20px 0 24px;
+  }
+
+  .welcome-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 0;
+    font-size: 13.5px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .welcome-row:last-child { border-bottom: none; }
+  .welcome-row span { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Panel izquierdo: identidad + consola de eventos en vivo -->
+  <div class="brand">
+    <div class="brand-top">
+      <div class="eyebrow"><span class="dot"></span> Servidor local activo</div>
+      <h1>Servicio web de<br>autenticación</h1>
+      <p>Evidencia GA7-220501096-AA5-EV01. Este panel habla directo con tu API Spring Boot: cada intento de registro o inicio de sesión que hagas a la derecha aparece aquí, en tiempo real, tal como lo vería el servidor.</p>
+      <div class="endpoint-chip">🖥 localhost:8080/auth</div>
+    </div>
+
+    <div class="console">
+      <div class="console-head">
+        <span>registro_de_actividad.log</span>
+        <span id="log-count">0 eventos</span>
+      </div>
+      <div class="console-body" id="console-body">
+        <div class="log-line info"><span class="t">[esperando]</span> <span class="m">Ningún intento todavía. Usa el formulario →</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel derecho: formularios reales -->
+  <div class="stage">
+    <div class="tabs">
+      <button class="tab active" id="tab-login" onclick="mostrarTab('login')">Iniciar sesión</button>
+      <button class="tab" id="tab-registro" onclick="mostrarTab('registro')">Crear cuenta</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="panel-view active" id="view-login">
+      <h2>Bienvenida de vuelta</h2>
+      <p class="sub">Verifica tus credenciales contra la base de datos real.</p>
+
+      <div class="field">
+        <label for="log-username">Usuario</label>
+        <input type="text" id="log-username" placeholder="danielapaez" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="log-password">Contraseña</label>
+        <input type="password" id="log-password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+
+      <button class="btn btn-primary" id="btn-login" onclick="login()">Iniciar sesión</button>
+      <div class="result" id="result-login"></div>
+    </div>
+
+    <!-- REGISTRO -->
+    <div class="panel-view" id="view-registro">
+      <h2>Crear una cuenta</h2>
+      <p class="sub">Se guarda directamente en tu base de datos MySQL.</p>
+
+      <div class="field">
+        <label for="reg-username">Usuario</label>
+        <input type="text" id="reg-username" placeholder="mínimo 4 caracteres" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="reg-password">Contraseña</label>
+        <input type="password" id="reg-password" placeholder="mínimo 6 caracteres" autocomplete="new-password">
+      </div>
+
+      <button class="btn btn-primary" id="btn-registro" onclick="registrar()">Crear cuenta</button>
+      <div class="result" id="result-registro"></div>
+    </div>
+
+    <div class="hint">
+      Conectado a <code>POST /auth/login</code> y <code>POST /auth/registro</code>. Si el servidor no está corriendo, verás un error de conexión en la consola de la izquierda.
+    </div>
+
+    <!-- PANTALLA DE BIENVENIDA (aparece tras login exitoso) -->
+    <div class="panel-view" id="view-bienvenida">
+      <div class="welcome-badge">✓ Sesión iniciada</div>
+      <h2 id="welcome-nombre">Bienvenida</h2>
+      <p class="sub">Tu token de sesión quedó activo en este navegador. Desde aquí ya podrías navegar al resto de la aplicación.</p>
+
+      <div class="welcome-card">
+        <div class="welcome-row"><span>Usuario</span><strong id="welcome-user">—</strong></div>
+        <div class="welcome-row"><span>Estado</span><strong style="color:var(--accent)">Autenticado</strong></div>
+        <div class="welcome-row"><span>Hora de acceso</span><strong id="welcome-hora">—</strong></div>
+      </div>
+
+      <button class="btn btn-primary" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const API = "http://localhost:8080/auth";
+
+  function mostrarTab(tab) {
+    document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+    document.getElementById('tab-registro').classList.toggle('active', tab === 'registro');
+    document.getElementById('view-login').classList.toggle('active', tab === 'login');
+    document.getElementById('view-registro').classList.toggle('active', tab === 'registro');
+    document.getElementById('view-bienvenida').classList.remove('active');
+    document.querySelector('.tabs').style.display = 'flex';
+  }
+
+  function irABienvenida(username) {
+    document.getElementById('view-login').classList.remove('active');
+    document.getElementById('view-registro').classList.remove('active');
+    document.getElementById('view-bienvenida').classList.add('active');
+    document.querySelector('.tabs').style.display = 'none';
+
+    document.getElementById('welcome-nombre').textContent = `Hola, ${username} 👋`;
+    document.getElementById('welcome-user').textContent = username;
+    document.getElementById('welcome-hora').textContent = new Date().toLocaleTimeString('es-CO', { hour12: false });
+  }
+
+  function cerrarSesion() {
+    log('info', 'Sesión cerrada por el usuario.');
+    document.getElementById('log-username').value = '';
+    document.getElementById('log-password').value = '';
+    document.getElementById('result-login').className = 'result';
+    mostrarTab('login');
+  }
+
+  let eventCount = 0;
+  function log(tipo, mensaje) {
+    eventCount++;
+    const body = document.getElementById('console-body');
+    const hora = new Date().toLocaleTimeString('es-CO', { hour12: false });
+    const linea = document.createElement('div');
+    linea.className = 'log-line ' + tipo;
+    linea.innerHTML = `<span class="t">[${hora}]</span> <span class="m">${mensaje}</span>`;
+    body.appendChild(linea);
+    body.scrollTop = body.scrollHeight;
+    document.getElementById('log-count').textContent = eventCount + (eventCount === 1 ? ' evento' : ' eventos');
+  }
+
+  function mostrarResultado(id, texto, ok) {
+    const el = document.getElementById(id);
+    el.textContent = texto;
+    el.className = 'result show ' + (ok ? 'ok' : 'err');
+  }
+
+  async function registrar() {
+    const username = document.getElementById('reg-username').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const btn = document.getElementById('btn-registro');
+
+    if (!username || !password) {
+      mostrarResultado('result-registro', 'Completa usuario y contraseña.', false);
+      return;
+    }
+
+    btn.disabled = true;
+    log('info', `POST /auth/registro → intentando registrar "${username}"...`);
+
+    try {
+      const resp = await fetch(API + '/registro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await resp.json().catch(() => ({}));
+
+      if (resp.status === 201) {
+        mostrarResultado('result-registro', '✓ ' + data.mensaje, true);
+        log('ok', `201 Created — ${data.mensaje}`);
+      } else if (resp.status === 409) {
+        mostrarResultado('result-registro', '✕ ' + data.mensaje, false);
+        log('err', `409 Conflict — ${data.mensaje}`);
+      } else if (resp.status === 400) {
+        const texto = Object.entries(data).map(([c, m]) => `${c}: ${m}`).join(' | ');
+        mostrarResultado('result-registro', '✕ ' + texto, false);
+        log('err', `400 Bad Request — ${texto}`);
+      } else {
+        mostrarResultado('result-registro', 'Error inesperado (' + resp.status + ')', false);
+        log('err', `${resp.status} — respuesta inesperada`);
+      }
+    } catch (e) {
+      mostrarResultado('result-registro', 'No se pudo conectar con el servidor.', false);
+      log('err', 'No se pudo conectar a localhost:8080. ¿Está corriendo el servidor?');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function login() {
+    const username = document.getElementById('log-username').value.trim();
+    const password = document.getElementById('log-password').value;
+    const btn = document.getElementById('btn-login');
+
+    if (!username || !password) {
+      mostrarResultado('result-login', 'Completa usuario y contraseña.', false);
+      return;
+    }
+
+    btn.disabled = true;
+    log('info', `POST /auth/login → verificando "${username}"...`);
+
+    try {
+      const resp = await fetch(API + '/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await resp.json().catch(() => ({}));
+
+      if (resp.status === 200) {
+        mostrarResultado('result-login', '✓ ' + data.mensaje, true);
+        log('ok', `200 OK — ${data.mensaje}`);
+        setTimeout(() => irABienvenida(username), 500);
+      } else if (resp.status === 401) {
+        mostrarResultado('result-login', '✕ ' + data.mensaje, false);
+        log('err', `401 Unauthorized — ${data.mensaje}`);
+      } else if (resp.status === 400) {
+        const texto = Object.entries(data).map(([c, m]) => `${c}: ${m}`).join(' | ');
+        mostrarResultado('result-login', '✕ ' + texto, false);
+        log('err', `400 Bad Request — ${texto}`);
+      } else {
+        mostrarResultado('result-login', 'Error inesperado (' + resp.status + ')', false);
+        log('err', `${resp.status} — respuesta inesperada`);
+      }
+    } catch (e) {
+      mostrarResultado('result-login', 'No se pudo conectar con el servidor.', false);
+      log('err', 'No se pudo conectar a localhost:8080. ¿Está corriendo el servidor?');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+</script>
+
+</body>
+</html>
