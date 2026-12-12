@@ -2,6 +2,7 @@ package com.proyecto1.prueba.controller;
 
 import com.proyecto1.prueba.model.LoginRequest;
 import com.proyecto1.prueba.model.Usuario;
+import com.proyecto1.prueba.security.JwtService;
 import com.proyecto1.prueba.services.AuthServices;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -24,6 +25,9 @@ public class AuthController {
     @Autowired
     private AuthServices authService;
 
+    @Autowired
+    private JwtService jwtService;
+
     // POST /auth/registro
     @PostMapping("/registro")
     public ResponseEntity<Map<String, String>> registrar(@Valid @RequestBody Usuario usuario) {
@@ -45,6 +49,8 @@ public class AuthController {
     }
 
     // POST /auth/login
+    // Si las credenciales son correctas devuelve un token JWT (corrige D11) que
+    // la app debe enviar en el encabezado Authorization de los servicios /aprendiz.
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest loginRequest) {
         Map<String, String> respuesta = new HashMap<>();
@@ -54,6 +60,9 @@ public class AuthController {
         );
         if (autenticado) {
             respuesta.put("mensaje", "Autenticación satisfactoria");
+            respuesta.put("token", jwtService.generarToken(loginRequest.getUsername()));
+            respuesta.put("tipo", "Bearer");
+            respuesta.put("expiraEnMinutos", String.valueOf(jwtService.getMinutosDeVigencia()));
             return ResponseEntity.ok(respuesta);
         }
         respuesta.put("mensaje", "Error en la autenticación: usuario o contraseña incorrectos");

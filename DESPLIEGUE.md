@@ -1,5 +1,12 @@
 # SISE Pro API: ejecución local y despliegue en la nube
 
+## Versión 1.3.0: autenticación con JWT (actividad GA11-220501098-AA3)
+
+- `POST /auth/login` devuelve `token`, `tipo` (Bearer) y `expiraEnMinutos` (480).
+- Todos los servicios `/aprendiz/*` exigen el encabezado `Authorization: Bearer <token>`; sin él, o con un token vencido o alterado, responden **401**.
+- La app 1.3.0 guarda el token y lo envía en cada petición.
+- Proceso de desarrollo ajustado: ver `docs/PROCESO.md`.
+
 ## Versión 1.2.0: correcciones de calidad (evidencia GA11-220501098-AA1-EV02)
 
 | Defecto | Corrección |
@@ -52,8 +59,13 @@ App Android (APK release) --HTTPS--> Render (Docker, Spring Boot) --TLS--> TiDB 
 | `DB_USERNAME` | usuario de TiDB |
 | `DB_PASSWORD` | contraseña de TiDB |
 | `CORS_ALLOWED_ORIGINS` | `https://sisepro952.dpdns.org` |
+| `JWT_SECRET` | clave aleatoria de 32 caracteres o más (ver abajo) |
 
 4. En **Health Check Path** escribe `/health`.
+
+> **JWT_SECRET** firma los tokens de inicio de sesión (versión 1.3.0). Para generarla en PowerShell:
+> `$b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)`
+> Si no se define, la API usa una clave temporal y los usuarios deben volver a iniciar sesión cada vez que el servidor se reinicia.
 5. Render compila el `Dockerfile`, corre las pruebas y publica la API en `https://NOMBRE.onrender.com`.
 
 > El plan gratuito de Render "duerme" el servicio después de 15 minutos sin uso. La primera petición después de eso tarda cerca de un minuto, y por eso la app espera hasta 60 segundos.
