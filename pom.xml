@@ -20,7 +20,7 @@
     <artifactId>prueba</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>prueba</name>
-    <description>Proyecto de prueba con Spring Boot</description>
+    <description>SISE Pro - API REST de registro de aprendices</description>
 
     <!-- Versión de Java instalada -->
     <properties>
@@ -67,6 +67,19 @@
             <artifactId>spring-boot-devtools</artifactId>
             <scope>runtime</scope>
             <optional>true</optional>
+        </dependency>
+
+        <!-- Cifrado de contraseñas con BCrypt (solo el módulo crypto, sin activar Spring Security completo) -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+
+        <!-- Base de datos en memoria para las pruebas automáticas (no se usa en producción) -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
         </dependency>
 
         <!-- Dependencia para pruebas -->

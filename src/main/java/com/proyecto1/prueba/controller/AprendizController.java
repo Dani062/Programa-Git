@@ -23,9 +23,7 @@ import java.util.Map;
 // Indica que esta clase funcionara como controlador REST
 @RestController
 
-// Permite que un frontend en otro origen (ej. http://127.0.0.1:5500) consuma la API
-@CrossOrigin(origins = "*")
-
+// CORS: se configura de forma central en WebConfig (antes @CrossOrigin("*"), D03)
 // Define la ruta principal del controlador
 @RequestMapping("/aprendiz")
 public class AprendizController {
@@ -70,12 +68,10 @@ public class AprendizController {
     public ResponseEntity<Aprendiz> updateAprendiz(@Valid @RequestBody Aprendiz aprendiz) {
 
         // Envia el aprendiz actualizado al servicio
-        Aprendiz actualizado = this.aprendizService.modifyAprendiz(aprendiz);
-
-        if (actualizado == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-        return ResponseEntity.ok(actualizado);
+        // Si no existe responde 404; si existe, 200 con el aprendiz actualizado
+        return this.aprendizService.modifyAprendiz(aprendiz)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
     // =========================

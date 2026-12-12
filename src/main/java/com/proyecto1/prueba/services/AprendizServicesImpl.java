@@ -23,22 +23,16 @@ public class AprendizServicesImpl implements AprendizServices {
     }
     // UPDATE: Modifica un aprendiz existente
     @Override
-    public Aprendiz modifyAprendiz(Aprendiz aprendiz) {
-
-        // Busca el aprendiz por su ID
-        Optional<Aprendiz> aprendizEncontrado =
-                aprendizRepository.findById(aprendiz.getIdapr());
-        // Si existe, actualiza sus datos
-        if (aprendizEncontrado.isPresent()) {
-            Aprendiz aprendizActual = aprendizEncontrado.get();
-            aprendizActual.setNombre(aprendiz.getNombre());
-            aprendizActual.setApellido(aprendiz.getApellido());
-            aprendizActual.setEmail(aprendiz.getEmail());
-            // Guarda los cambios en la BD
-            return aprendizRepository.save(aprendizActual);
-        }
-        // Si no existe, retorna null
-        return null;
+    public Optional<Aprendiz> modifyAprendiz(Aprendiz aprendiz) {
+        // Busca el aprendiz por su ID y, si existe, actualiza sus datos.
+        // Si no existe devuelve Optional vacío (antes devolvía null: D07)
+        return aprendizRepository.findById(aprendiz.getIdapr())
+                .map(aprendizActual -> {
+                    aprendizActual.setNombre(aprendiz.getNombre());
+                    aprendizActual.setApellido(aprendiz.getApellido());
+                    aprendizActual.setEmail(aprendiz.getEmail());
+                    return aprendizRepository.save(aprendizActual);
+                });
     }
     // DELETE: Elimina un aprendiz por ID
     @Override

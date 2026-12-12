@@ -15,7 +15,7 @@ public class Aprendiz {
     @Id
     @Column
     @NotNull(message = "El id del aprendiz es obligatorio")
-    @Positive(message = "El id del aprendiz debe ser un numero positivo")
+    @Positive(message = "El id del aprendiz debe ser un número positivo")
     private Long idapr;
 
     @Column
@@ -29,9 +29,9 @@ public class Aprendiz {
     private String apellido;
 
     @Column
-    @NotBlank(message = "El correo electronico es obligatorio")
-    @Email(message = "El correo electronico no tiene un formato valido")
-    @Size(max = 100, message = "El correo electronico no puede superar los 100 caracteres")
+    @NotBlank(message = "El correo electrónico es obligatorio")
+    @Email(message = "El correo electrónico no tiene un formato válido")
+    @Size(max = 100, message = "El correo electrónico no puede superar los 100 caracteres")
     private String email;
 
     public Long getIdapr() { return idapr; }

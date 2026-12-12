@@ -24,8 +24,8 @@ public class Usuario {
     private String username;
 
     @Column
-    @NotBlank(message = "La contrasena es obligatoria")
-    @Size(min = 6, max = 100, message = "La contrasena debe tener minimo 6 caracteres")
+    @NotBlank(message = "La contraseña es obligatoria")
+    @Size(min = 6, max = 100, message = "La contraseña debe tener mínimo 6 caracteres")
     private String password;
 
     public Long getId() { return id; }

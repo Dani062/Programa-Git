@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Configuración local con contraseñas (no subir) ###
+config/local.properties
+
+### Documentos de evidencias (no son código) ###
+Claude outputs/

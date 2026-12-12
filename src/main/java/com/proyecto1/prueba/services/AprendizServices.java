@@ -3,6 +3,7 @@ package com.proyecto1.prueba.services;
 
 // Importa la entidad Aprendiz
 import com.proyecto1.prueba.model.Aprendiz;
+import java.util.Optional;
 
 // Interfaz de servicio para manejar la lógica del Aprendiz
 public interface AprendizServices {
@@ -13,8 +14,9 @@ public interface AprendizServices {
     // Método para consultar todos los aprendices
     Iterable<Aprendiz> getAll();
 
-    // Método para modificar un aprendiz existente
-    Aprendiz modifyAprendiz(Aprendiz aprendiz);
+    // Método para modificar un aprendiz existente.
+    // Devuelve Optional vacío si no existe, en lugar de null (corrige D07)
+    Optional<Aprendiz> modifyAprendiz(Aprendiz aprendiz);
 
     // Método para eliminar un aprendiz por su ID
     boolean deleteAprendiz(long idapr);

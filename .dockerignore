@@ -1,0 +1,6 @@
+target/
+config/
+Claude outputs/
+frontend-react/
+*.html
+.git/
