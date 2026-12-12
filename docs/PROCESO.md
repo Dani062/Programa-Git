@@ -88,6 +88,7 @@ Se conservan los 12 criterios de la versión 1 y se agregan:
 - [ ] Variables privadas configuradas: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`.
 - [ ] Health check en `/health`.
 - [ ] Datos de prueba ficticios, con su plan de limpieza (LA-04).
+- [ ] Ningún valor secreto (contraseñas, `JWT_SECRET`) se muestra en capturas, chats ni mensajes; si se expone, se cambia de inmediato (D20).
 - [ ] Prueba de humo después del despliegue: `/health`, login, lista con token y lista sin token (debe dar 401).
 
 ## 8. Backlog del sprint 2 (priorizado)
