@@ -1,0 +1,25 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: sise-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: RootSise2026
+      MYSQL_DATABASE: sise
+      MYSQL_USER: sise_app
+      MYSQL_PASSWORD: SiseApp2026
+    volumes:
+      - ./sise.sql:/docker-entrypoint-initdb.d/sise.sql
+      - datos:/var/lib/mysql
+    ports:
+      - "3307:3306"
+  web:
+    build: .
+    container_name: sise-apache
+    environment:
+      DB_HOST: db
+    ports:
+      - "8081:80"
+    depends_on:
+      - db
+volumes:
+  datos:
